@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Network is used only by the explicitly triggered firmware downloader. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Classic BT for RFCOMM (all API levels) -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <!-- BLUETOOTH_ADMIN: required on some OEM ROMs (e.g. MIUI) even on API 31+ for socket.connect() -->
@@ -15,6 +18,7 @@
 
     <application
         android:allowBackup="true"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"

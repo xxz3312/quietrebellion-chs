@@ -1,0 +1,4 @@
+- Simplified Chinese interface, notifications, and built-in modes.
+- Separate CHS application ID.
+- Firmware management: existing version readout and opt-in official CDN download with SHA-256 validation. No OTA installation or automatic catalog lookup yet.
+- Debug build and validation workflow.

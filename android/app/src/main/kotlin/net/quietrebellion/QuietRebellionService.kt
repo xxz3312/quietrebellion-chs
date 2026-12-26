@@ -31,9 +31,9 @@ import kotlinx.coroutines.launch
 private const val TAG             = "QuietRebellion"
 private const val CHANNEL_ID      = "quiet_rebellion_main"
 private const val NOTIF_ID        = 1
-const val ACTION_TOGGLE_ANC       = "net.quietrebellion.TOGGLE_ANC"
-const val ACTION_NEXT_MODE        = "net.quietrebellion.NEXT_MODE"
-const val ACTION_POWER_OFF        = "net.quietrebellion.POWER_OFF"
+const val ACTION_TOGGLE_ANC       = "net.quietrebellion.chs.TOGGLE_ANC"
+const val ACTION_NEXT_MODE        = "net.quietrebellion.chs.NEXT_MODE"
+const val ACTION_POWER_OFF        = "net.quietrebellion.chs.POWER_OFF"
 
 class QuietRebellionService : Service() {
 
@@ -71,13 +71,13 @@ class QuietRebellionService : Service() {
         screenOn = (getSystemService(PowerManager::class.java)).isInteractive
         createNotificationChannel()
         startForeground(NOTIF_ID, buildNotification())
-        registerReceiver(actionReceiver, IntentFilter().apply {
+        androidx.core.content.ContextCompat.registerReceiver(this, actionReceiver, IntentFilter().apply {
             addAction(ACTION_TOGGLE_ANC)
             addAction(ACTION_NEXT_MODE)
             addAction(ACTION_POWER_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
-        }, RECEIVER_NOT_EXPORTED)
+        }, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onDestroy() {
@@ -108,7 +108,7 @@ class QuietRebellionService : Service() {
         battery     = bat
         modeIndex   = mode
         modeNames   = modes
-        modeName    = QcUltra2.modeDisplayName(mode, modes)
+        modeName    = modeLabel(mode, QcUltra2.modeDisplayName(mode, modes))
         ancEnabled  = anc
         favorites   = favs
         sourceName  = source
@@ -144,7 +144,7 @@ class QuietRebellionService : Service() {
                     if (bat != battery || mode != modeIndex) {
                         battery   = bat
                         modeIndex = mode
-                        modeName = QcUltra2.modeDisplayName(modeIndex, modeNames)
+                        modeName = modeLabel(modeIndex, QcUltra2.modeDisplayName(modeIndex, modeNames))
                         updateNotification()
                     }
                 } catch (e: Exception) {
@@ -178,15 +178,15 @@ class QuietRebellionService : Service() {
         )
 
         val ancIntent = PendingIntent.getBroadcast(
-            this, 1, Intent(ACTION_TOGGLE_ANC),
+            this, 1, Intent(ACTION_TOGGLE_ANC).setPackage(packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val modeIntent = PendingIntent.getBroadcast(
-            this, 2, Intent(ACTION_NEXT_MODE),
+            this, 2, Intent(ACTION_NEXT_MODE).setPackage(packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val powerIntent = PendingIntent.getBroadcast(
-            this, 3, Intent(ACTION_POWER_OFF),
+            this, 3, Intent(ACTION_POWER_OFF).setPackage(packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -212,7 +212,7 @@ class QuietRebellionService : Service() {
             if (keys.isEmpty()) -1
             else keys[(keys.indexOf(modeIndex) + 1) % keys.size]
         }
-        val nextModeName = if (nextModeIdx >= 0) QcUltra2.modeDisplayName(nextModeIdx, modeNames) else getString(R.string.str_mode_fallback)
+        val nextModeName = if (nextModeIdx >= 0) modeLabel(nextModeIdx, QcUltra2.modeDisplayName(nextModeIdx, modeNames)) else getString(R.string.str_mode_fallback)
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
@@ -264,7 +264,7 @@ class QuietRebellionService : Service() {
                         val next = pool[(pool.indexOf(modeIndex) + 1) % pool.size]
                         c.setModeByIndex(next)
                         modeIndex = next
-                        modeName = QcUltra2.modeDisplayName(next, modeNames)
+                        modeName = modeLabel(next, QcUltra2.modeDisplayName(next, modeNames))
                         updateNotification()
                     } catch (e: Exception) {
                         Log.w(TAG, "Mode switch failed: ${e.message}")

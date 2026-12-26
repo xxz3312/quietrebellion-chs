@@ -104,4 +104,25 @@
     <string name="str_notif_switch_mode">Switch to [%1$s]</string>
     <string name="str_notif_power_off">Power Off</string>
     <string name="str_mode_fallback">Mode</string>
+    <!-- CHS fork firmware management and mode labels -->
+    <string name="str_mode_quiet">Quiet</string>
+    <string name="str_mode_aware">Aware</string>
+    <string name="str_mode_immersion">Immersion</string>
+    <string name="str_mode_cinema">Cinema</string>
+    <string name="str_mode_custom">Custom</string>
+    <string name="str_unknown_device">Unknown device</string>
+    <string name="str_firmware_manager">Firmware management</string>
+    <string name="str_firmware_current">Current firmware: %1$s</string>
+    <string name="str_firmware_unknown">Unavailable (connect headphones first)</string>
+    <string name="str_firmware_explanation">Headphone control remains fully offline. Download an official firmware file only when you explicitly request it. Automatic update lookup and installation are not yet supported.</string>
+    <string name="str_firmware_url">Official OTA file HTTPS URL</string>
+    <string name="str_firmware_sha">Expected SHA-256 (64 hex characters)</string>
+    <string name="str_firmware_download">Download and verify</string>
+    <string name="str_firmware_downloading">Downloading…</string>
+    <string name="str_firmware_saved">Verified firmware cached: %1$s</string>
+    <string name="str_firmware_failed">Download failed: %1$s</string>
+    <string name="str_firmware_official">Open Bose official updater</string>
+    <string name="str_firmware_close">Close</string>
+    <string name="str_firmware_no_installer">The cached file is not installed. Use Bose official updater on a supported computer to install firmware.</string>
+    <string name="str_firmware_open_failed">No browser available</string>
 </resources>

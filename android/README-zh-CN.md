@@ -1,0 +1,31 @@
+# Quiet Rebellion 中文版
+
+基于 MadEyez/quietrebellion 的 Android 实现（MIT），主要面向 Bose QuietComfort Ultra Headphones 二代（wolverine，PID 0x4082）。保留上游蓝牙 BMAP/RFCOMM 协议代码和原有全部控制功能。
+
+## 0.8-chs
+
+- 跟随系统简体中文语言，翻译界面、通知和内置聆听模式；用户自定义模式名称原样显示。
+- 独立包名 `net.quietrebellion.chs`，不覆盖上游版本。同一时间只运行一个耳机控制应用。
+- 菜单中的固件管理显示当前连接设备固件版本（通过原有 BMAP GET）。
+- 手动输入 Bose OTA CDN 上已经确认的固件资源 HTTPS 地址及可信来源的 SHA-256，可下载到应用私有缓存。该流程仅在点击下载时联网，禁用明文 HTTP、跨域和重定向；校验不匹配、取消或中断均清理临时文件。
+- SHA-256 是完整性校验，不等同于 Bose 固件签名校验或机型兼容性确认。没有自动查询最新版本、没有蓝牙刷写、没有安装功能。官方更新入口链接用于在支持的电脑上继续操作。
+- 通过 Actions 构建 debug APK 并运行单元测试，不需签名密钥；正式发布仍使用上游的 release 签名工作流。
+
+## 实机验证
+
+1. 停止官方 Bose 应用和上游 Quiet Rebellion，系统设置先配对耳机。
+2. 安装 CI 下载的 debug APK，授予附近设备权限（通知权限可选）。
+3. 关闭 Wi-Fi 和移动网络，检查连接、降噪、EQ、空间音频、多点连接及重连。
+4. 在固件管理中确认当前版本与官方 App 一致。
+5. 仅对已知官方文件进行下载校验测试；不进行刷写。
+6. Android 17 和特定耳机固件需实机测试，暂不保证兼容。
+
+## OTA 后续研究
+
+上游 NOTES.md 记录 FirmwareUpdate block (3) 的只读功能和 USB 更新通道，但未提供可验证的 Android OTA 清单请求结构、固件签名规则或可靠的安装/恢复序列。下一步应使用实际 QC Ultra 二代及合法取得的官方 App 更新请求/响应、无凭证的 OTA 下载元数据和蓝牙/USB 更新日志确认协议。不要提交账号、token、序列号、MAC 地址或带签名参数的私人下载 URL。确认机型、签名、电量、传输重试和恢复策略后才能实现刷写。
+
+### Bose 13.4.2 APK 静态分析（尚未实机验证）
+
+在用户提供的 APK 中确认了免账户登录更新组件 `OtgNoAuthOtaFirmwareUpdateApi` 和 `OtgNoAuthOtaFirmwareDownloadHelper`。该 API 使用动态服务地址（服务目录标识 `svc-naota-update-service`），查询字段包括 `productID`、`productType`、`firmwareVersion`、`fields`、`signatureType`，响应模型包含 `updateAvailable`、`baseUrl`、`versionInfo`、`deferrable` 和 `metadata`（其中包括 CRC、文件长度、预估安装时长）。客户端仍构造 API 请求头（包括 x-api-key），所以“免账户登录”不代表完全无 API 授权。尚未验证实际服务地址、字段取值、授权方式或响应；未复制官方 App 的密钥或认证材料。CRC 也不能替代固件签名验证。
+
+官方实现中的 BMAP 更新组件包含同步、初始化、数据传输（含序号及 CRC）、验证、执行、重置等步骤。静态类名不是对 wolverine 固件的实际传输顺序或操作码验证。请先收集实机更新过程中的去敏元数据和 BMAP 事件，才能完成自动查询及安全安装。

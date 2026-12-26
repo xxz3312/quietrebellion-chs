@@ -25,11 +25,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "net.quietrebellion"
+        applicationId = "net.quietrebellion.chs"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.7"
+        versionCode = 8
+        versionName = "0.8-chs"
 
         externalNativeBuild {
             cmake { cppFlags += "" }
@@ -64,6 +64,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")

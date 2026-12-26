@@ -77,6 +77,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ── Cached state ──────────────────────────────────────────────────────────
+    private var firmwareVersion = ""
+    private var firmwareConnection: BoseConnection? = null
     private var modeNames: Map<Int, String> = QcUltra2.MODE_NAMES
     private var currentModeIndex = -1
     private var audioSettings    = AudioSettings(0, SpatialMode.Off, false, false)
@@ -301,8 +303,74 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_firmware) { showFirmwareDialog(); return true }
         if (item.itemId == R.id.action_settings) { showSettingsDialog(); return true }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun showFirmwareDialog() {
+        val current = if (conn != null && conn === firmwareConnection) firmwareVersion else ""
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        val info = TextView(this).apply {
+            text = getString(R.string.str_firmware_current,
+                current.ifBlank { getString(R.string.str_firmware_unknown) }) +
+                "\n\n" + getString(R.string.str_firmware_explanation)
+        }
+        val url = android.widget.EditText(this).apply {
+            hint = getString(R.string.str_firmware_url)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            setSingleLine(true)
+        }
+        val checksum = android.widget.EditText(this).apply {
+            hint = getString(R.string.str_firmware_sha)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setSingleLine(true)
+        }
+        val result = TextView(this)
+        listOf(info, url, checksum, result).forEach { container.addView(it) }
+        val scroll = android.widget.ScrollView(this).apply { addView(container) }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.str_firmware_manager)
+            .setView(scroll)
+            .setPositiveButton(R.string.str_firmware_download, null)
+            .setNegativeButton(R.string.str_firmware_close, null)
+            .setNeutralButton(R.string.str_firmware_official) { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://btu.bose.com/")))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(this, R.string.str_firmware_open_failed, Toast.LENGTH_SHORT).show()
+                }
+            }.create()
+        var job: Job? = null
+        dialog.setOnDismissListener { job?.cancel() }
+        dialog.setOnShowListener {
+            val download = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            download.setOnClickListener {
+                val source = url.text.toString()
+                val hash = checksum.text.toString()
+                download.isEnabled = false
+                result.setText(R.string.str_firmware_downloading)
+                job = lifecycleScope.launch {
+                    try {
+                        val file = FirmwareDownload.download(cacheDir, source, hash)
+                        result.text = getString(R.string.str_firmware_saved, file.name) +
+                            "\n" + getString(R.string.str_firmware_no_installer)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Never echo a signed URL or authorization query into logs/UI.
+                        result.text = getString(R.string.str_firmware_failed, e.javaClass.simpleName)
+                    } finally {
+                        download.isEnabled = true
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     // ── Connection lifecycle ──────────────────────────────────────────────────
@@ -392,6 +460,8 @@ class MainActivity : AppCompatActivity() {
             val charging     = c.chargingState()
             val firmware     = try { c.firmware() } catch (_: Exception) { "" }
 
+            firmwareVersion = firmware
+            firmwareConnection = c
             val chargingIcon = if (charging == true) " ⚡" else ""
             b.tvBattery.text  = getString(R.string.str_battery, battery, chargingIcon)
             b.tvFirmware.text = if (firmware.isNotEmpty()) getString(R.string.str_firmware, firmware) else ""
@@ -462,7 +532,7 @@ class MainActivity : AppCompatActivity() {
                 val isFav = idx in favorites
                 val rb = RadioButton(this).apply {
                     id   = View.generateViewId()
-                    text = (if (isFav) "★ " else "") + name.replaceFirstChar { it.uppercaseChar() }
+                    text = (if (isFav) "★ " else "") + modeLabel(idx, name.replaceFirstChar { it.uppercaseChar() })
                     tag  = idx
                     if (idx == currentModeIndex) isChecked = true
                     setOnLongClickListener {
@@ -521,7 +591,7 @@ class MainActivity : AppCompatActivity() {
         b.rgPairedDevices.visibility      = if (show) View.VISIBLE else View.GONE
         if (!show) return
 
-        val activeName = activeMac?.let { pairedDevices[it] ?: shortenMac(it) } ?: "unknown"
+        val activeName = activeMac?.let { pairedDevices[it] ?: shortenMac(it) } ?: getString(R.string.str_unknown_device)
         b.tvActiveDevice.text = getString(R.string.str_now_playing, activeName)
 
         // Show a context-sensitive hint depending on whether routing is currently available
