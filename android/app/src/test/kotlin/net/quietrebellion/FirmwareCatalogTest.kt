@@ -13,6 +13,11 @@ class FirmwareCatalogTest {
         assertTrue(uri.rawQuery.contains("fields=deferrable%2Cmetadata%2CupdateAvailable%2CbaseUrl%2CversionInfo"))
     }
 
+    @Test fun discoveryUsesProductGuid() {
+        assertEquals("https://services.api.bose.io/discovery/discover/product/12345678-1234-1234-1234-123456789abc",
+            FirmwareCatalog.discoveryUrl("12345678-1234-1234-1234-123456789abc").toASCIIString())
+    }
+
     @Test fun queryRejectsExternalHost() {
         assertThrows(IllegalArgumentException::class.java) {
             FirmwareCatalog.requestUrl("https://services.api.bose.io.example.org/api",

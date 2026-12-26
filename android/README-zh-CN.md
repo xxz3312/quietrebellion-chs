@@ -6,7 +6,7 @@
 
 - 官方 APK 13.4.2 的 `audio_mode_*` 简体中文资源确认预设名称：安静、感知外界、沉浸式音效、电影。区分 BMAP 模式槽位和语音提示编号；屏蔽未配置的可编辑槽位，对乱码名称按已知提示编号回退。自定义有效 UTF-8 名称保持原样；未知编号显示“模式 N”，不猜测名称。
 - 固件管理新增实验性 OTA 查询。静态分析确认 `svc-naota-update-service` 动态服务地址后追加 `/update`，GET 查询字段为 `productID`（GUID，不是 0x4082）、`productType`（wolverine）、`firmwareVersion`、`fields`（deferrable,metadata,updateAvailable,baseUrl,versionInfo）、`signatureType`（设备编码）。响应的 `versionInfo` 和 `baseUrl` 是字符串；`metadata.CRC` 为十六进制 CRC32 字符串，`metadata.length` 为数值。
-- 尚未获得真实服务目录响应、服务授权或本型号实际 OTA 响应。因此查询界面需要输入已授权的官方服务基础地址及必要的 API key。通过只读 BMAP [18.12] 确认机型、[0.12] 获取 16 字节 GUID、[18.11] 获取 OTP 类型（2=development、3=production），自动填充设备参数；未能读取时可手动填写。尚待实机验证。不会保存这些值或内置官方 App 凭证。
+- 官方 APK 还确认产品服务目录 GET `https://services.api.bose.io/discovery/discover/product/{guid}`，响应 `services[svc-naota-update-service].url` 为 OTA 动态基础地址。新增自动发现，保留手动覆盖。尚未获得真实服务目录响应、服务授权或本型号实际 OTA 响应。因此查询界面需要必要时输入授权 API key；服务基础地址默认自动发现。通过只读 BMAP [18.12] 确认机型、[0.12] 获取 16 字节 GUID、[18.11] 获取 OTP 类型（2=development、3=production），自动填充设备参数；未能读取时可手动填写。尚待实机验证。不会保存这些值或内置官方 App 凭证。
 - 服务响应通过 HTTPS 获取，下载限 Bose OTA CDN，并检查官方元数据中的文件长度及 CRC32。保留 SHA-256 手动下载路径。CRC32 仅是完整性检查，尚未验证签名、机型兼容性及耳机刷写协议，不能安装。所有联网均需主动点击。
 
 ## 0.9

@@ -117,8 +117,8 @@
     <string name="str_prompt_stereo">立体声</string>
     <string name="str_mode_unknown">模式 %1$d</string>
     <string name="str_firmware_catalog">查询官方 OTA（实验性）</string>
-    <string name="str_firmware_catalog_explanation">仅适用于 QC Ultra Headphones 二代（wolverine）。当前固件：%1$s。请填写 svc-naota-update-service 提供的授权服务地址、实机 GUID 和签名类型。不登录 Bose 账户，不保存凭证。仅查询及缓存固件，尚不支持安装。</string>
-    <string name="str_firmware_catalog_base">官方 OTA 服务基础地址</string>
+    <string name="str_firmware_catalog_explanation">仅适用于 QC Ultra Headphones 二代（wolverine）。当前固件：%1$s。通过官方产品服务目录发现更新接口；如无法自动读取，请填写实机 GUID 和签名类型。不登录 Bose 账户，不保存凭证。仅查询及缓存固件，尚不支持安装。</string>
+    <string name="str_firmware_catalog_base">指定官方 OTA 地址（可选）</string>
     <string name="str_firmware_catalog_guid">设备产品 GUID</string>
     <string name="str_firmware_catalog_signature">设备签名类型</string>
     <string name="str_firmware_catalog_key">授权 API 密钥（如需要）</string>
@@ -131,6 +131,6 @@
     <string name="str_firmware_catalog_saved">文件长度及 CRC32 校验通过，固件已缓存：%1$s</string>
     <string name="str_firmware_device_changed">耳机连接或固件版本已变化，请重新打开固件管理。</string>
     <string name="str_firmware_catalog_identity_read">正在离线读取耳机标识…</string>
-    <string name="str_firmware_catalog_identity_ok">已读取耳机标识。请填写官方服务地址及授权。</string>
+    <string name="str_firmware_catalog_identity_ok">已读取耳机标识。可检查更新，服务可能需要授权 API 密钥。</string>
     <string name="str_firmware_catalog_identity_failed">未能读取耳机标识。请确认机型，如已知可填写实际设备参数。</string>
 </resources>

@@ -43,8 +43,7 @@ internal object FirmwareCatalog {
         require(uri.scheme.equals("https", true) && host.endsWith(".api.bose.io") &&
             uri.userInfo == null && (uri.port == -1 || uri.port == 443) &&
             uri.rawQuery == null && uri.fragment == null) { "Expected an official Bose API service base" }
-        val guid = UUID.fromString(productId.trim()).toString()
-        require(guid.equals(productId.trim(), true)) { "Expected device GUID" }
+        val guid = validatedGuid(productId)
         require(firmwareVersion.matches(Regex("[0-9A-Za-z.+_-]{1,80}"))) { "Missing device firmware version" }
         require(signatureType.matches(Regex("[A-Za-z0-9_-]{1,64}"))) { "Missing device signature type" }
         val path = uri.rawPath.orEmpty().trimEnd('/')
@@ -55,6 +54,18 @@ internal object FirmwareCatalog {
             .entries.joinToString("&") { (k, v) -> "$k=" + URLEncoder.encode(v, "UTF-8") }
         return URI("$endpoint?$query")
     }
+
+    private fun validatedGuid(value: String): String {
+        val guid = UUID.fromString(value.trim()).toString()
+        require(guid.equals(value.trim(), true)) { "Expected device GUID" }
+        return guid
+    }
+
+    internal fun discoveryUrl(guid: String): URI = URI(
+        "https://services.api.bose.io/discovery/discover/product/" + validatedGuid(guid))
+
+    internal fun serviceBase(json: JSONObject): String =
+        json.getJSONObject("services").getJSONObject(DIRECTORY_SERVICE).getString("url")
 
     internal fun parseCrc(value: String): Long {
         val hex = value.trim().lowercase(java.util.Locale.ROOT).removePrefix("0x")
@@ -76,33 +87,47 @@ internal object FirmwareCatalog {
 
     suspend fun check(base: String, guid: String, version: String, signatureType: String, apiKey: String): Update? =
         withContext(Dispatchers.IO) {
-            val url = requestUrl(base, guid, version, signatureType)
             require(apiKey.length <= 1024 && apiKey.none { it.isISOControl() })
-            val conn = url.toURL().openConnection() as HttpsURLConnection
-            try {
-                conn.instanceFollowRedirects = false
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 15_000
-                conn.setRequestProperty("Content-Type", "application/json")
-                conn.setRequestProperty("Accept", "application/json")
-                if (apiKey.isNotBlank()) conn.setRequestProperty("x-api-key", apiKey.trim())
-                val code = conn.responseCode
-                if (code != 200) throw HttpError(code)
-                val data = java.io.ByteArrayOutputStream()
-                conn.inputStream.use { input ->
-                    val buffer = ByteArray(4096)
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        check(data.size() + count <= MAX_JSON) { "Response too large" }
-                        data.write(buffer, 0, count)
-                    }
-                }
-                parseResponse(JSONObject(data.toString("UTF-8")))
-            } finally {
-                conn.disconnect()
-            }
+            // The official no-account product directory is separate from the
+            // OTA availability service. Its response selects the service URL.
+            val discovered = if (base.isBlank()) {
+                serviceBase(fetchJson(discoveryUrl(guid), apiKey, directory = true))
+            } else base
+            val url = requestUrl(discovered, guid, version, signatureType)
+            parseResponse(fetchJson(url, apiKey, directory = false))
         }
+
+    private suspend fun fetchJson(url: URI, apiKey: String, directory: Boolean): JSONObject {
+        val conn = url.toURL().openConnection() as HttpsURLConnection
+        try {
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 15_000
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Accept", "application/json")
+            if (directory) {
+                conn.setRequestProperty("X-Api-Version", "1")
+                // Identify this independent client, not the official Bose APK.
+                conn.setRequestProperty("x-software-version", "0.10")
+            }
+            if (apiKey.isNotBlank()) conn.setRequestProperty("x-api-key", apiKey.trim())
+            val code = conn.responseCode
+            if (code != 200) throw HttpError(code)
+            val data = java.io.ByteArrayOutputStream()
+            conn.inputStream.use { input ->
+                val buffer = ByteArray(4096)
+                while (true) {
+                    kotlin.coroutines.coroutineContext.ensureActive()
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    check(data.size() + count <= MAX_JSON) { "Response too large" }
+                    data.write(buffer, 0, count)
+                }
+            }
+            return JSONObject(data.toString("UTF-8"))
+        } finally {
+            conn.disconnect()
+        }
+    }
     class HttpError(val code: Int) : Exception("HTTP $code")
 }

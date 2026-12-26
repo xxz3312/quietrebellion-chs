@@ -142,8 +142,8 @@
     <string name="str_prompt_stereo">Stereo</string>
     <string name="str_mode_unknown">Mode %1$d</string>
     <string name="str_firmware_catalog">Check official OTA (experimental)</string>
-    <string name="str_firmware_catalog_explanation">For QC Ultra Headphones 2nd Gen (wolverine) only. Current firmware: %1$s. Enter the authorized service base from svc-naota-update-service and the actual device GUID and signature type. No Bose account login or credentials are stored. This checks and caches firmware only; installation is not yet implemented.</string>
-    <string name="str_firmware_catalog_base">Official OTA service base URL</string>
+    <string name="str_firmware_catalog_explanation">For QC Ultra Headphones 2nd Gen (wolverine) only. Current firmware: %1$s. Uses the official product discovery service to find the update endpoint. Enter the actual device GUID and signature type if not read automatically. No Bose account login or credentials are stored. This checks and caches firmware only; installation is not yet implemented.</string>
+    <string name="str_firmware_catalog_base">Override official OTA service URL (optional)</string>
     <string name="str_firmware_catalog_guid">Device product GUID</string>
     <string name="str_firmware_catalog_signature">Device signature type</string>
     <string name="str_firmware_catalog_key">Authorized API key (if required)</string>
@@ -156,6 +156,6 @@
     <string name="str_firmware_catalog_saved">Length and CRC32 matched; firmware cached: %1$s</string>
     <string name="str_firmware_device_changed">Device connection or firmware changed. Reopen firmware management.</string>
     <string name="str_firmware_catalog_identity_read">Reading device identity locally…</string>
-    <string name="str_firmware_catalog_identity_ok">Device identity read. Enter the official service address and authorization.</string>
+    <string name="str_firmware_catalog_identity_ok">Device identity read. Check for updates; authorized API key may be required.</string>
     <string name="str_firmware_catalog_identity_failed">Could not read device identity. Verify the model and enter the actual device parameters if known.</string>
 </resources>
