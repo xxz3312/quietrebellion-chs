@@ -155,4 +155,7 @@
     <string name="str_firmware_catalog_failed">OTA lookup failed: %1$s. Check the device and service parameters.</string>
     <string name="str_firmware_catalog_saved">Length and CRC32 matched; firmware cached: %1$s</string>
     <string name="str_firmware_device_changed">Device connection or firmware changed. Reopen firmware management.</string>
+    <string name="str_firmware_catalog_identity_read">Reading device identity locally…</string>
+    <string name="str_firmware_catalog_identity_ok">Device identity read. Enter the official service address and authorization.</string>
+    <string name="str_firmware_catalog_identity_failed">Could not read device identity. Verify the model and enter the actual device parameters if known.</string>
 </resources>

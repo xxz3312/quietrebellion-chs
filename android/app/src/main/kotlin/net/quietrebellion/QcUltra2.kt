@@ -27,6 +27,9 @@ object QcUltra2 {
     val BMAP_UUID: UUID = UUID.fromString("00000000-deca-fade-deca-deafdecacaff")
 
     // ── Feature Addresses [fblock, func] ─────────────────────────────────────
+    val ProductGuid   = 0.toByte() to 12.toByte() // 16-byte product GUID, official ProductInfoGuid
+    val OtpKeyType    = 18.toByte() to 11.toByte() // one byte, official AuthOtpKeyType
+    val AuthProductName = 18.toByte() to 12.toByte() // upstream verified codename
     val Firmware      = 0.toByte() to 5.toByte()   // GET → ASCII version string
     val ProductName   = 1.toByte() to 2.toByte()   // GET → [flag, ...utf8_name]
     val Eq            = 1.toByte() to 7.toByte()   // GET/SETGET EQ bands

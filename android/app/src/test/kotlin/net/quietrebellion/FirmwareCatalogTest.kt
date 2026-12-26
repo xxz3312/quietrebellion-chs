@@ -20,6 +20,13 @@ class FirmwareCatalogTest {
         }
     }
 
+    @Test fun productGuidUsesNetworkByteOrder() {
+        val bytes = ByteArray(16) { it.toByte() }
+        assertEquals("00010203-0405-0607-0809-0a0b0c0d0e0f", FirmwareCatalog.parseGuid(bytes))
+        assertEquals("production", FirmwareCatalog.signatureType(3))
+        assertEquals("development", FirmwareCatalog.signatureType(2))
+    }
+
     @Test fun crcIsHexadecimal() {
         assertEquals(0x12345678L, FirmwareCatalog.parseCrc("12345678"))
         assertEquals(0xDEADBEEFL, FirmwareCatalog.parseCrc("deadbeef"))

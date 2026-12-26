@@ -130,4 +130,7 @@
     <string name="str_firmware_catalog_failed">OTA 查询失败：%1$s。请核对设备与服务参数。</string>
     <string name="str_firmware_catalog_saved">文件长度及 CRC32 校验通过，固件已缓存：%1$s</string>
     <string name="str_firmware_device_changed">耳机连接或固件版本已变化，请重新打开固件管理。</string>
+    <string name="str_firmware_catalog_identity_read">正在离线读取耳机标识…</string>
+    <string name="str_firmware_catalog_identity_ok">已读取耳机标识。请填写官方服务地址及授权。</string>
+    <string name="str_firmware_catalog_identity_failed">未能读取耳机标识。请确认机型，如已知可填写实际设备参数。</string>
 </resources>

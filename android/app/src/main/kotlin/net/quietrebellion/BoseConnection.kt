@@ -40,6 +40,24 @@ class BoseConnection(private val transport: BluetoothTransport) : Closeable {
         return QcUltra2.parseFirmware(get(fb, fn).payload)
     }
 
+    internal suspend fun otaIdentity(): Pair<String, String> {
+        // These GET-only fields are confirmed by the official APK and upstream.
+        // Avoid printing GUID or raw authentication-block payloads to logcat.
+        suspend fun read(address: Pair<Byte, Byte>): ByteArray {
+            val (block, function) = address
+            val raw = transport.sendRecv(BmapProtocol.build(block, function, Op.GET))
+            return BmapProtocol.parseAll(raw).firstOrNull {
+                it.fblock == block && it.func == function && it.op == Op.STATUS
+            }?.payload ?: error("OTA identity read unavailable")
+        }
+        val model = String(read(QcUltra2.AuthProductName), Charsets.US_ASCII).trimEnd('\u0000')
+        check(model.equals(FirmwareCatalog.PRODUCT_TYPE, true)) { "Unsupported OTA product" }
+        val guid = FirmwareCatalog.parseGuid(read(QcUltra2.ProductGuid))
+        val keyType = read(QcUltra2.OtpKeyType)
+        check(keyType.size == 1)
+        return guid to FirmwareCatalog.signatureType(keyType[0].toInt() and 255)
+    }
+
     // deviceName() removed – only used for rename flow which reads via tvDeviceName; re-add if a dedicated "read name" UI is needed
 
     suspend fun modeIndex(): Int {

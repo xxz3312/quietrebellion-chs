@@ -24,6 +24,19 @@ internal object FirmwareCatalog {
 
     data class Update(val version: String, val url: String, val crc: Long, val length: Long, val deferrable: Boolean)
 
+    internal fun parseGuid(payload: ByteArray): String {
+        require(payload.size == 16 && payload.any { it != 0.toByte() })
+        val hex = payload.joinToString("") { "%02x".format(it.toInt() and 255) }
+        return listOf(hex.substring(0, 8), hex.substring(8, 12), hex.substring(12, 16),
+            hex.substring(16, 20), hex.substring(20)).joinToString("-")
+    }
+
+    internal fun signatureType(value: Int): String = when (value) {
+        2 -> "development"
+        3 -> "production"
+        else -> error("Unsupported OTP type")
+    }
+
     internal fun requestUrl(base: String, productId: String, firmwareVersion: String, signatureType: String): URI {
         val uri = URI(base.trim())
         val host = uri.host?.lowercase(java.util.Locale.ROOT).orEmpty()

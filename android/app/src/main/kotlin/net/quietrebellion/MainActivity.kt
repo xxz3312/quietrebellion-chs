@@ -405,6 +405,24 @@ class MainActivity : AppCompatActivity() {
             val download = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
             download.isEnabled = false
             fun sameDevice() = conn === connected && firmwareConnection === connected && firmwareVersion == current
+            check.isEnabled = false
+            result.setText(R.string.str_firmware_catalog_identity_read)
+            job = lifecycleScope.launch {
+                try {
+                    val (deviceGuid, deviceSignature) = connected.otaIdentity()
+                    if (sameDevice()) {
+                        guid.setText(deviceGuid)
+                        signature.setText(deviceSignature)
+                        result.setText(R.string.str_firmware_catalog_identity_ok)
+                    } else result.setText(R.string.str_firmware_device_changed)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    result.setText(R.string.str_firmware_catalog_identity_failed)
+                } finally {
+                    check.isEnabled = sameDevice()
+                }
+            }
             check.setOnClickListener {
                 if (!sameDevice()) {
                     result.setText(R.string.str_firmware_device_changed)
