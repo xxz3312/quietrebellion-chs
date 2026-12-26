@@ -41,7 +41,7 @@ class EqCurveView @JvmOverloads constructor(
 
     private val curveColor = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
     private val fanColor   = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOutlineVariant, Color.LTGRAY)
-    private val dotColor   = MaterialColors.getColor(ctx, android.R.attr.colorPrimary, Color.BLUE)
+    private val dotColor   = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorPrimary, Color.BLUE)
 
     private val curvePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = curveColor; strokeWidth = 4f * dp; style = Paint.Style.STROKE

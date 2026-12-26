@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Quiet Rebellion 中文版</string>
-  <string name="notif_channel_name">Quiet Rebellion 中文版</string>
+  <string name="app_name">Quiet Rebellion</string>
+  <string name="notif_channel_name">Quiet Rebellion</string>
   <string name="notif_channel_desc">耳机连接状态</string>
   <string name="notif_title_disconnected">未连接</string>
   <string name="str_searching">正在搜索…</string>
@@ -68,11 +68,11 @@
   <string name="str_pairing_mode_title">配对模式</string>
   <string name="str_pairing_mode_message">进入蓝牙配对模式？耳机将断开连接。</string>
   <string name="str_enter_pairing_btn">开始配对</string>
-  <string name="str_theme_fresh_light">清新 · 浅色</string>
-  <string name="str_theme_fresh_dark">清新 · 深色</string>
-  <string name="str_theme_mono_light">单色 · 浅色</string>
-  <string name="str_theme_mono_dark">单色 · 深色</string>
-  <string name="str_theme_material_you">Material You 动态配色</string>
+
+
+
+
+
   <string name="str_anc_on">降噪开启</string>
   <string name="str_anc_off">降噪关闭</string>
   <string name="str_notif_anc_off_action">关闭降噪</string>
@@ -100,4 +100,8 @@
   <string name="str_firmware_close">关闭</string>
   <string name="str_firmware_no_installer">缓存文件未安装。请在受支持的电脑上使用 Bose 官方更新工具安装固件。</string>
   <string name="str_firmware_open_failed">没有可用浏览器</string>
+    <string name="str_theme_system">跟随系统</string>
+    <string name="str_theme_light">浅色</string>
+    <string name="str_theme_dark">深色</string>
+    <string name="str_remembered_device">%1$s（上次选择）</string>
 </resources>

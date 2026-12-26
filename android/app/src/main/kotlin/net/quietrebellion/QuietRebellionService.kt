@@ -49,6 +49,7 @@ class QuietRebellionService : Service() {
         private set
 
     private var deviceName  = ""
+    val connectedDeviceName: String get() = deviceName
     private var battery     = -1
     private var modeName    = ""
     private var ancEnabled  = false

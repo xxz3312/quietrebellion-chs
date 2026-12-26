@@ -90,11 +90,11 @@
     <string name="str_enter_pairing_btn">Enter Pairing</string>
 
     <!-- Theme picker -->
-    <string name="str_theme_fresh_light">Fresh &amp; Clean – Light</string>
-    <string name="str_theme_fresh_dark">Fresh &amp; Clean – Dark</string>
-    <string name="str_theme_mono_light">Monochrome – Light</string>
-    <string name="str_theme_mono_dark">Monochrome – Dark</string>
-    <string name="str_theme_material_you">Material You</string>
+
+
+
+
+
 
     <!-- Notification -->
     <string name="str_anc_on">ANC on</string>
@@ -125,4 +125,8 @@
     <string name="str_firmware_close">Close</string>
     <string name="str_firmware_no_installer">The cached file is not installed. Use Bose official updater on a supported computer to install firmware.</string>
     <string name="str_firmware_open_failed">No browser available</string>
+    <string name="str_theme_system">Follow system</string>
+    <string name="str_theme_light">Light</string>
+    <string name="str_theme_dark">Dark</string>
+    <string name="str_remembered_device">%1$s (last selected)</string>
 </resources>

@@ -1,0 +1,4 @@
+- Restore the original visible application name and title.
+- Material 3 colors with Material You dynamic colors on supported devices.
+- Respect system bar and display-cutout insets in edge-to-edge layouts.
+- Remember selected Bluetooth device immediately and automatically select it on startup; add a manual device picker.

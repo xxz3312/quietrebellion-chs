@@ -35,21 +35,9 @@
         <item name="android:letterSpacing">-0.02</item>
     </style>
 
-    <style name="Widget.QuietRebellion.Toolbar.Cyan.Light" parent="Widget.Material3.Toolbar">
+    <style name="Widget.QuietRebellion.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="titleTextAppearance">@style/TextAppearance.QuietRebellion.ToolbarTitle</item>
-        <item name="titleTextColor">#052E38</item>
-    </style>
-    <style name="Widget.QuietRebellion.Toolbar.Cyan.Dark" parent="Widget.Material3.Toolbar">
-        <item name="titleTextAppearance">@style/TextAppearance.QuietRebellion.ToolbarTitle</item>
-        <item name="titleTextColor">#E0F4FC</item>
-    </style>
-    <style name="Widget.QuietRebellion.Toolbar.Mono.Light" parent="Widget.Material3.Toolbar">
-        <item name="titleTextAppearance">@style/TextAppearance.QuietRebellion.ToolbarTitle</item>
-        <item name="titleTextColor">#111110</item>
-    </style>
-    <style name="Widget.QuietRebellion.Toolbar.Mono.Dark" parent="Widget.Material3.Toolbar">
-        <item name="titleTextAppearance">@style/TextAppearance.QuietRebellion.ToolbarTitle</item>
-        <item name="titleTextColor">#EEEEED</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
     </style>
 
 </resources>

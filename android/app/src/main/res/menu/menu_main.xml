@@ -8,5 +8,6 @@
         android:icon="@drawable/ic_palette"
         app:showAsAction="always" />
 
+    <item android:id="@+id/action_select_device" android:title="@string/str_select_device" app:showAsAction="never" />
     <item android:id="@+id/action_firmware" android:title="@string/str_firmware_manager" app:showAsAction="never" />
 </menu>
