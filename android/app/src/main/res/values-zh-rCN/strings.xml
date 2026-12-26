@@ -133,4 +133,16 @@
     <string name="str_firmware_catalog_identity_read">正在离线读取耳机标识…</string>
     <string name="str_firmware_catalog_identity_ok">已读取耳机标识。可检查更新，服务可能需要授权 API 密钥。</string>
     <string name="str_firmware_catalog_identity_failed">未能读取耳机标识。请确认机型，如已知可填写实际设备参数。</string>
+    <string name="str_ota_stage_input">检查设备参数</string>
+    <string name="str_ota_stage_discovery_http">请求产品服务目录</string>
+    <string name="str_ota_stage_discovery_response">解析产品服务目录</string>
+    <string name="str_ota_stage_service_url">检查 OTA 服务地址</string>
+    <string name="str_ota_stage_update_http">请求固件更新信息</string>
+    <string name="str_ota_stage_update_response">校验固件响应及元数据</string>
+    <string name="str_ota_stage_progress">正在%1$s…</string>
+    <string name="str_ota_stage_failed">失败阶段：%1$s。诊断代码：%2$s。</string>
+    <string name="str_ota_http_failed">失败阶段：%1$s（HTTP %2$d）。%3$s</string>
+    <string name="str_ota_http_auth">服务器拒绝授权，可能需要有效的授权 API 密钥。</string>
+    <string name="str_ota_http_redirect">已阻止重定向，未向其他地址发送设备信息或凭证。</string>
+    <string name="str_ota_http_other">服务器返回错误，请确认服务是否正常后重试。</string>
 </resources>

@@ -2,6 +2,7 @@ package net.quietrebellion
 
 import org.junit.Assert.*
 import org.junit.Test
+import org.json.JSONObject
 
 class FirmwareCatalogTest {
     @Test fun queryUsesOfficialFieldsAndEncodesBuildSuffix() {
@@ -30,6 +31,56 @@ class FirmwareCatalogTest {
         assertEquals("00010203-0405-0607-0809-0a0b0c0d0e0f", FirmwareCatalog.parseGuid(bytes))
         assertEquals("production", FirmwareCatalog.signatureType(3))
         assertEquals("development", FirmwareCatalog.signatureType(2))
+    }
+
+    private val guid = "12345678-1234-1234-1234-123456789abc"
+
+    @Test fun directorySupportsRootAndAlternateBoseHost() {
+        val url = FirmwareCatalog.requestUrl("https://updates.bose.io/", guid, "10.12.14+gde0210e", "production", true)
+        assertEquals("updates.bose.io", url.host)
+        assertEquals("/update", url.path)
+    }
+
+    @Test fun relativeDirectoryServiceStaysOnOfficialHost() {
+        val url = FirmwareCatalog.requestUrl("/example", guid, "10.12.14", "production", true)
+        assertEquals("services.api.bose.io", url.host)
+        assertEquals("/example/update", url.path)
+    }
+
+    @Test fun manualRootServiceDoesNotDuplicateUpdate() {
+        val url = FirmwareCatalog.requestUrl("https://services.api.bose.io/update/", guid, "10.12.14", "production")
+        assertEquals("/update", url.path)
+    }
+
+    @Test fun hostileDirectoryUrlAndUnsafePathsAreRejected() {
+        for (base in listOf("https://bose.io.evil.example/", "http://services.api.bose.io/", "//evil.example/",
+                "https://services.api.bose.io@evil.example/","https://services.api.bose.io/?token=abc",
+                "https://services.api.bose.io/../update")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                FirmwareCatalog.requestUrl(base, guid, "10.12.14", "production", true)
+            }
+        }
+    }
+
+    @Test fun noUpdateDoesNotRequirePackageMetadata() {
+        assertNull(FirmwareCatalog.parseResponse(JSONObject("""{"updateAvailable":false}""")))
+    }
+
+    @Test fun updateResponseValidatesMetadataAndUrl() {
+        val json = JSONObject("""{"updateAvailable":true,"versionInfo":"10.12.15","baseUrl":"https://ota.cdn.bose.io/example.bin","metadata":{"CRC":"deadbeef","length":2048}}""")
+        val update = FirmwareCatalog.parseResponse(json)!!
+        assertEquals(2048L, update.length)
+        assertEquals(0xDEADBEEFL, update.crc)
+        json.put("baseUrl", "https://example.org/update.bin")
+        val error = assertThrows(FirmwareCatalog.Invalid::class.java) { FirmwareCatalog.parseResponse(json) }
+        assertEquals("PACKAGE_URL_INVALID", error.reason)
+    }
+
+    @Test fun directoryMissingServiceIsDiagnosable() {
+        val error = assertThrows(FirmwareCatalog.Invalid::class.java) {
+            FirmwareCatalog.serviceBase(JSONObject("""{"services":{}}"""))
+        }
+        assertEquals("DIRECTORY_OTA_SERVICE_MISSING", error.reason)
     }
 
     @Test fun crcIsHexadecimal() {

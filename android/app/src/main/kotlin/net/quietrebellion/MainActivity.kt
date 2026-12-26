@@ -405,6 +405,14 @@ class MainActivity : AppCompatActivity() {
             val download = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
             download.isEnabled = false
             fun sameDevice() = conn === connected && firmwareConnection === connected && firmwareVersion == current
+            fun stageLabel(stage: FirmwareCatalog.Stage): String = getString(when (stage) {
+                FirmwareCatalog.Stage.INPUT -> R.string.str_ota_stage_input
+                FirmwareCatalog.Stage.DISCOVERY_HTTP -> R.string.str_ota_stage_discovery_http
+                FirmwareCatalog.Stage.DISCOVERY_RESPONSE -> R.string.str_ota_stage_discovery_response
+                FirmwareCatalog.Stage.SERVICE_URL -> R.string.str_ota_stage_service_url
+                FirmwareCatalog.Stage.UPDATE_HTTP -> R.string.str_ota_stage_update_http
+                FirmwareCatalog.Stage.UPDATE_RESPONSE -> R.string.str_ota_stage_update_response
+            })
             check.isEnabled = false
             result.setText(R.string.str_firmware_catalog_identity_read)
             job = lifecycleScope.launch {
@@ -438,7 +446,11 @@ class MainActivity : AppCompatActivity() {
                 result.setText(R.string.str_firmware_catalog_checking)
                 job = lifecycleScope.launch {
                     try {
-                        val found = FirmwareCatalog.check(service, productId, current, encoding, apiKey)
+                        val found = FirmwareCatalog.check(service, productId, current, encoding, apiKey) { stage ->
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                result.text = getString(R.string.str_ota_stage_progress, stageLabel(stage))
+                            }
+                        }
                         if (!sameDevice()) {
                             result.setText(R.string.str_firmware_device_changed)
                         } else if (found == null) {
@@ -451,7 +463,14 @@ class MainActivity : AppCompatActivity() {
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: FirmwareCatalog.HttpError) {
-                        result.text = getString(R.string.str_firmware_catalog_http, e.code)
+                        val advice = when (e.code) {
+                            401, 403 -> R.string.str_ota_http_auth
+                            in 300..399 -> R.string.str_ota_http_redirect
+                            else -> R.string.str_ota_http_other
+                        }
+                        result.text = getString(R.string.str_ota_http_failed, stageLabel(e.stage), e.code, getString(advice))
+                    } catch (e: FirmwareCatalog.Failure) {
+                        result.text = getString(R.string.str_ota_stage_failed, stageLabel(e.stage), e.reason)
                     } catch (e: Exception) {
                         result.text = getString(R.string.str_firmware_catalog_failed, e.javaClass.simpleName)
                     } finally {

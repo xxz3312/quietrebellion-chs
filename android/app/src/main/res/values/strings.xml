@@ -158,4 +158,16 @@
     <string name="str_firmware_catalog_identity_read">Reading device identity locally…</string>
     <string name="str_firmware_catalog_identity_ok">Device identity read. Check for updates; authorized API key may be required.</string>
     <string name="str_firmware_catalog_identity_failed">Could not read device identity. Verify the model and enter the actual device parameters if known.</string>
+    <string name="str_ota_stage_input">Validate device parameters</string>
+    <string name="str_ota_stage_discovery_http">Request product service directory</string>
+    <string name="str_ota_stage_discovery_response">Read product service directory</string>
+    <string name="str_ota_stage_service_url">Validate OTA service address</string>
+    <string name="str_ota_stage_update_http">Request firmware availability</string>
+    <string name="str_ota_stage_update_response">Validate firmware response and metadata</string>
+    <string name="str_ota_stage_progress">In progress: %1$s…</string>
+    <string name="str_ota_stage_failed">Failed at: %1$s. Diagnostic: %2$s.</string>
+    <string name="str_ota_http_failed">Failed at: %1$s (HTTP %2$d). %3$s</string>
+    <string name="str_ota_http_auth">The server rejected authorization. An authorized API key may be required.</string>
+    <string name="str_ota_http_redirect">Redirect blocked; firmware service redirects are not followed.</string>
+    <string name="str_ota_http_other">The server returned an error. Verify the service and try again.</string>
 </resources>
