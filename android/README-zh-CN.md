@@ -2,7 +2,7 @@
 
 基于 MadEyez/quietrebellion 的 Android 实现（MIT），主要面向 Bose QuietComfort Ultra Headphones 二代（wolverine，PID 0x4082）。保留上游蓝牙 BMAP/RFCOMM 协议代码和原有全部控制功能。
 
-## 0.9-chs
+## 0.9
 
 - 恢复桌面及工具栏应用名为 Quiet Rebellion，中文界面不变；保留原 CHS 包名，避免丢失本地设置。
 - Material 3 主题，支持的 Android 12+ 设备使用动态配色；其他设备使用标准 M3 回退色。外观菜单可跟随系统、浅色或深色。
