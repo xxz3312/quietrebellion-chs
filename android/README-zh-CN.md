@@ -2,6 +2,13 @@
 
 基于 MadEyez/quietrebellion 的 Android 实现（MIT），主要面向 Bose QuietComfort Ultra Headphones 二代（wolverine，PID 0x4082）。保留上游蓝牙 BMAP/RFCOMM 协议代码和原有全部控制功能。
 
+## 0.10
+
+- 官方 APK 13.4.2 的 `audio_mode_*` 简体中文资源确认预设名称：安静、感知外界、沉浸式音效、电影。区分 BMAP 模式槽位和语音提示编号；屏蔽未配置的可编辑槽位，对乱码名称按已知提示编号回退。自定义有效 UTF-8 名称保持原样；未知编号显示“模式 N”，不猜测名称。
+- 固件管理新增实验性 OTA 查询。静态分析确认 `svc-naota-update-service` 动态服务地址后追加 `/update`，GET 查询字段为 `productID`（GUID，不是 0x4082）、`productType`（wolverine）、`firmwareVersion`、`fields`（deferrable,metadata,updateAvailable,baseUrl,versionInfo）、`signatureType`（设备编码）。响应的 `versionInfo` 和 `baseUrl` 是字符串；`metadata.CRC` 为十六进制 CRC32 字符串，`metadata.length` 为数值。
+- 尚未获得真实服务目录响应、设备 GUID/编码的可信蓝牙读取方式、服务授权或本型号实际 OTA 响应。因此查询界面需要手动输入已授权的官方服务基础地址、实机 GUID、编码及必要的 API key。不会保存这些值或内置官方 App 凭证。
+- 服务响应通过 HTTPS 获取，下载限 Bose OTA CDN，并检查官方元数据中的文件长度及 CRC32。保留 SHA-256 手动下载路径。CRC32 仅是完整性检查，尚未验证签名、机型兼容性及耳机刷写协议，不能安装。所有联网均需主动点击。
+
 ## 0.9
 
 - 恢复桌面及工具栏应用名为 Quiet Rebellion，中文界面不变；保留原 CHS 包名，避免丢失本地设置。

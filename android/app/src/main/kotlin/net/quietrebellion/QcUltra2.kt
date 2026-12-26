@@ -111,17 +111,33 @@ object QcUltra2 {
 
     fun parseMultipoint(p: ByteArray): Boolean = p.isNotEmpty() && (p[0].toInt() and 0x02) != 0
 
+    // Voice prompt values are independent of mode-slot indices. See upstream PROMPTS.
+    internal val modePrompts = mapOf(
+        1 to "Quiet", 2 to "Aware", 7 to "Commute", 8 to "Outdoor",
+        9 to "Workout", 10 to "Home", 11 to "Work", 12 to "Music",
+        13 to "Focus", 14 to "Relax", 20 to "Run", 21 to "Walk",
+        34 to "Immersion", 35 to "Stereo", 36 to "Cinema",
+    )
+    internal const val PROMPT_PREFIX = "\u0000prompt:"
+    internal const val UNKNOWN_MODE = "\u0000unknown"
+
     fun parseModeConfigBasic(p: ByteArray): Pair<Int, String>? {
-        // ModeConfigStatus payload layout (38 bytes):
-        //   [0]    mode index
-        //   [1..5] unknown header bytes (flags, sub-index, …)
-        //   [6..37] UTF-8 name, NUL-terminated
+        // [31.6] STATUS has mode index, two prompt bytes, three flags,
+        // then a 32-byte UTF-8 name. Presets are locked; writable empty slots
+        // are not selectable. See upstream NOTES.md (48-byte response).
         if (p.size < 38) return null
-        val idx     = p[0].toInt() and 0xFF
-        var nameEnd = p.indexOf(0, 6)
-        if (nameEnd < 6 || nameEnd > 38) nameEnd = 38
-        val name = String(p, 6, nameEnd - 6, Charsets.UTF_8).trim()
-        return idx to (name.ifEmpty { "custom($idx)" })
+        val idx = p[0].toInt() and 0xFF
+        MODE_NAMES[idx]?.let { return idx to it }
+        if (idx == 255 || (p[3] != 0.toByte() && p[4] == 0.toByte())) return null
+        val end = p.indexOf(0, 6).let { if (it in 6..38) it else 38 }
+        val name = String(p, 6, end - 6, Charsets.UTF_8).trim()
+        val prompt = p[2].toInt() and 0xFF
+        val promptName = if (p[1] == 0.toByte()) modePrompts[prompt] else null
+        if (name.isNotEmpty() && !name.equals("none", true) &&
+            name.none { it == '\uFFFD' || it.isISOControl() } &&
+            !name.equals(promptName, ignoreCase = true)) return idx to name
+        return idx to if (promptName != null)
+            "$PROMPT_PREFIX$prompt" else UNKNOWN_MODE
     }
 
     fun parseSource(p: ByteArray): Pair<String, String?> {

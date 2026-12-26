@@ -311,7 +311,11 @@ class MainActivity : AppCompatActivity() {
             setSingleLine(true)
         }
         val result = TextView(this)
-        listOf(info, url, checksum, result).forEach { container.addView(it) }
+        val catalogButton = com.google.android.material.button.MaterialButton(this).apply {
+            setText(R.string.str_firmware_catalog)
+            isEnabled = current.isNotBlank()
+        }
+        listOf(info, catalogButton, url, checksum, result).forEach { container.addView(it) }
         val scroll = android.widget.ScrollView(this).apply { addView(container) }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.str_firmware_manager)
@@ -327,6 +331,10 @@ class MainActivity : AppCompatActivity() {
             }.create()
         var job: Job? = null
         dialog.setOnDismissListener { job?.cancel() }
+        catalogButton.setOnClickListener {
+            dialog.dismiss()
+            showFirmwareCatalogDialog()
+        }
         dialog.setOnShowListener {
             val download = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             download.setOnClickListener {
@@ -346,6 +354,115 @@ class MainActivity : AppCompatActivity() {
                         result.text = getString(R.string.str_firmware_failed, e.javaClass.simpleName)
                     } finally {
                         download.isEnabled = true
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    /** Experimental official OTA lookup; no automatic writes or credential persistence. */
+    private fun showFirmwareCatalogDialog() {
+        val connected = conn
+        val current = firmwareVersion
+        if (connected == null || connected !== firmwareConnection || current.isBlank()) return
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        fun field(id: Int, secret: Boolean = false) = android.widget.EditText(this).apply {
+            setHint(id)
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                (if (secret) android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                else android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+            isSaveEnabled = false
+            container.addView(this)
+        }
+        container.addView(TextView(this).apply {
+            text = getString(R.string.str_firmware_catalog_explanation, current)
+        })
+        val base = field(R.string.str_firmware_catalog_base)
+        val guid = field(R.string.str_firmware_catalog_guid)
+        val signature = field(R.string.str_firmware_catalog_signature)
+        val key = field(R.string.str_firmware_catalog_key, true)
+        val result = TextView(this)
+        container.addView(result)
+        val scroll = android.widget.ScrollView(this).apply { addView(container) }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.str_firmware_catalog)
+            .setView(scroll)
+            .setPositiveButton(R.string.str_firmware_catalog_check, null)
+            .setNeutralButton(R.string.str_firmware_download, null)
+            .setNegativeButton(R.string.str_firmware_close, null)
+            .create()
+        var job: Job? = null
+        var update: FirmwareCatalog.Update? = null
+        dialog.setOnDismissListener { job?.cancel() }
+        dialog.setOnShowListener {
+            val check = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            val download = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+            download.isEnabled = false
+            fun sameDevice() = conn === connected && firmwareConnection === connected && firmwareVersion == current
+            check.setOnClickListener {
+                if (!sameDevice()) {
+                    result.setText(R.string.str_firmware_device_changed)
+                    return@setOnClickListener
+                }
+                val service = base.text.toString()
+                val productId = guid.text.toString()
+                val encoding = signature.text.toString()
+                val apiKey = key.text.toString()
+                update = null
+                download.isEnabled = false
+                check.isEnabled = false
+                result.setText(R.string.str_firmware_catalog_checking)
+                job = lifecycleScope.launch {
+                    try {
+                        val found = FirmwareCatalog.check(service, productId, current, encoding, apiKey)
+                        if (!sameDevice()) {
+                            result.setText(R.string.str_firmware_device_changed)
+                        } else if (found == null) {
+                            result.setText(R.string.str_firmware_catalog_latest)
+                        } else {
+                            update = found
+                            result.text = getString(R.string.str_firmware_catalog_available, found.version, found.length)
+                            download.isEnabled = true
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: FirmwareCatalog.HttpError) {
+                        result.text = getString(R.string.str_firmware_catalog_http, e.code)
+                    } catch (e: Exception) {
+                        result.text = getString(R.string.str_firmware_catalog_failed, e.javaClass.simpleName)
+                    } finally {
+                        check.isEnabled = true
+                    }
+                }
+            }
+            download.setOnClickListener {
+                val found = update ?: return@setOnClickListener
+                if (!sameDevice()) {
+                    result.setText(R.string.str_firmware_device_changed)
+                    download.isEnabled = false
+                    return@setOnClickListener
+                }
+                check.isEnabled = false
+                download.isEnabled = false
+                result.setText(R.string.str_firmware_downloading)
+                job = lifecycleScope.launch {
+                    try {
+                        val file = FirmwareDownload.downloadCatalog(cacheDir, found)
+                        result.text = getString(R.string.str_firmware_catalog_saved, file.name) +
+                            "\n" + getString(R.string.str_firmware_no_installer)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        result.text = getString(R.string.str_firmware_failed, e.javaClass.simpleName)
+                    } finally {
+                        check.isEnabled = true
+                        download.isEnabled = sameDevice()
                     }
                 }
             }
@@ -548,7 +665,7 @@ class MainActivity : AppCompatActivity() {
                 val isFav = idx in favorites
                 val rb = RadioButton(this).apply {
                     id   = View.generateViewId()
-                    text = (if (isFav) "★ " else "") + modeLabel(idx, name.replaceFirstChar { it.uppercaseChar() })
+                    text = (if (isFav) "★ " else "") + modeLabel(idx, name)
                     tag  = idx
                     if (idx == currentModeIndex) isChecked = true
                     setOnLongClickListener {
