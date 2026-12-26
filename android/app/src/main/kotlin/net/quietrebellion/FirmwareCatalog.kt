@@ -64,8 +64,10 @@ internal object FirmwareCatalog {
         // Never send GUID or credentials to a third-party domain or follow redirects.
         requireValid(officialHost(host), "SERVICE_HOST_NOT_BOSE")
         requireValid(discovered || host.endsWith(".api.bose.io"), "MANUAL_SERVICE_HOST_NOT_API")
+        val path = uri.path.orEmpty()
         requireValid(uri.userInfo == null && (uri.port == -1 || uri.port == 443) &&
-            uri.rawQuery == null && uri.fragment == null && uri.normalize().rawPath == uri.rawPath,
+            uri.rawQuery == null && uri.fragment == null && uri.normalize().rawPath == uri.rawPath &&
+            path.split('/').none { it == "." || it == ".." } && !path.contains('\\'),
             "SERVICE_URL_UNSAFE")
         return uri
     }

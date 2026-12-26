@@ -55,8 +55,8 @@ class FirmwareCatalogTest {
     @Test fun hostileDirectoryUrlAndUnsafePathsAreRejected() {
         for (base in listOf("https://bose.io.evil.example/", "http://services.api.bose.io/", "//evil.example/",
                 "https://services.api.bose.io@evil.example/","https://services.api.bose.io/?token=abc",
-                "https://services.api.bose.io/../update")) {
-            assertThrows(IllegalArgumentException::class.java) {
+                "https://services.api.bose.io/../update", "https://services.api.bose.io/%2e%2e/update")) {
+            assertThrows("Unsafe URL must be rejected: $base", IllegalArgumentException::class.java) {
                 FirmwareCatalog.requestUrl(base, guid, "10.12.14", "production", true)
             }
         }
